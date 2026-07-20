@@ -39,9 +39,13 @@ func loadDSN() (string, error) {
 		return "", fmt.Errorf("mysql: %w", err)
 	}
 
-	// Ensure rawDsn ends with "/" for MySQL driver compatibility.
-	if !strings.HasSuffix(rawDsn, "/") {
-		rawDsn += "/"
+	// Ensure DSN has "/" after the address part for MySQL driver compatibility.
+	// Handles "root:pass@tcp(host:port)" -> "root:pass@tcp(host:port)/"
+	// while leaving "root:pass@tcp(host:port)/db?params" unchanged.
+	if idx := strings.LastIndex(rawDsn, ")"); idx >= 0 {
+		if !strings.HasPrefix(rawDsn[idx+1:], "/") {
+			rawDsn = rawDsn[:idx+1] + "/" + rawDsn[idx+1:]
+		}
 	}
 
 	return rawDsn, nil
