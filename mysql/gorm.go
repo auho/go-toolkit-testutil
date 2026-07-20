@@ -12,10 +12,14 @@ import (
 	"gorm.io/gorm/logger"
 )
 
+// GenGorm creates a Gorm DB and SimpleDB for the given database name using the
+// DSN from LoadDSN. The returned *gorm.DB is configured with a logger that
+// writes to stdout at Error level, and a connection pool with MaxOpenConns=20,
+// MaxIdleConns=20, and ConnMaxLifetime=5m.
 func GenGorm(dbName string) (*gorm.DB, *simpledb.SimpleDB, error) {
 	dsn, err := LoadDSN(dbName)
 	if err != nil {
-		return nil, nil, fmt.Errorf("LoadDSN: %w", err)
+		return nil, nil, fmt.Errorf("mysql: load DSN: %w", err)
 	}
 
 	dbc := &gorm.Config{
@@ -29,22 +33,22 @@ func GenGorm(dbName string) (*gorm.DB, *simpledb.SimpleDB, error) {
 		),
 	}
 
-	_mysql, err := mysqlgorm.NewMySQL(dsn, dbc)
+	mysqlDB, err := mysqlgorm.NewMySQL(dsn, dbc)
 	if err != nil {
-		return nil, nil, fmt.Errorf("NewMySQL: %w", err)
+		return nil, nil, fmt.Errorf("mysql: new gorm mysql: %w", err)
 	}
 
-	gormDB := _mysql.GormDB()
+	gormDB := mysqlDB.GormDB()
 	sqlDB, err := gormDB.DB()
 	if err != nil {
-		log.Fatal("get sql.DB: ", err)
+		return nil, nil, fmt.Errorf("mysql: get sql.DB: %w", err)
 	}
-	// Connection pool tuning: the default MaxIdleConns=2 does not match the number of
-	// concurrent scan workers (runtime.NumCPU()), causing frequent connection creation/destruction
-	// and stale connections triggering retries. Set to 20 to cover typical concurrent scenarios.
+	// Connection pool tuning: the default MaxIdleConns=2 is too low for concurrent
+	// test scenarios, causing frequent connection creation/destruction. Set to 20 to
+	// cover typical concurrent test workloads.
 	sqlDB.SetMaxOpenConns(20)
 	sqlDB.SetMaxIdleConns(20)
 	sqlDB.SetConnMaxLifetime(5 * time.Minute)
 
-	return gormDB, simpledb.NewSimple(_mysql), nil
+	return gormDB, simpledb.NewSimple(mysqlDB), nil
 }

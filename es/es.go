@@ -1,11 +1,22 @@
 package es
 
 import (
-	"errors"
+	"fmt"
 	"os"
 )
 
+const (
+	envEsAddress  = "TEST_ES_ADDRESS"
+	envEsUsername = "TEST_ES_USERNAME"
+	envEsPassword = "TEST_ES_PASSWORD"
+)
+
 // Config holds elasticsearch connection configuration for tests.
+//
+// Environment variables (typically set via testutil.LoadEnv from .env.test):
+//   TEST_ES_ADDRESS=http://localhost:9200
+//   TEST_ES_USERNAME=elastic
+//   TEST_ES_PASSWORD=secret
 type Config struct {
 	Address  string
 	Username string
@@ -15,14 +26,14 @@ type Config struct {
 // LoadConfig reads elasticsearch configuration from environment variables.
 // It expects TEST_ES_ADDRESS to be set (typically via testutil.LoadEnv).
 func LoadConfig() (*Config, error) {
-	addr := os.Getenv("TEST_ES_ADDRESS")
+	addr := os.Getenv(envEsAddress)
 	if addr == "" {
-		return nil, errors.New("TEST_ES_ADDRESS is not set")
+		return nil, fmt.Errorf("es: env var %s not set", envEsAddress)
 	}
 
 	return &Config{
 		Address:  addr,
-		Username: os.Getenv("TEST_ES_USERNAME"),
-		Password: os.Getenv("TEST_ES_PASSWORD"),
+		Username: os.Getenv(envEsUsername),
+		Password: os.Getenv(envEsPassword),
 	}, nil
 }

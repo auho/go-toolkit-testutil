@@ -8,25 +8,35 @@ import (
 	gosqlmysql "github.com/go-sql-driver/mysql"
 )
 
+const envMysqlDSN = "TEST_MYSQL_DSN"
+
+// LoadDSN builds a MySQL DSN for the given database name by parsing the raw
+// DSN from the TEST_MYSQL_DSN environment variable and replacing the DBName
+// field. It ensures the raw DSN ends with "/" for MySQL driver compatibility.
+//
+// Example environment variable (typically set via testutil.LoadEnv from .env.test):
+//   TEST_MYSQL_DSN=root:pass@tcp(localhost:3306)/
 func LoadDSN(dbName string) (string, error) {
 	rawDsn, err := loadDSN()
 	if err != nil {
-		return "", fmt.Errorf("loadDSN: %w", err)
+		return "", fmt.Errorf("mysql: load DSN: %w", err)
 	}
 
 	cfg, err := gosqlmysql.ParseDSN(rawDsn)
 	if err != nil {
-		return "", fmt.Errorf("ParseDSN: %w", err)
+		return "", fmt.Errorf("mysql: parse DSN: %w", err)
 	}
 
 	cfg.DBName = dbName
 	return cfg.FormatDSN(), nil
 }
 
+// loadDSN reads the raw MySQL DSN from the TEST_MYSQL_DSN environment variable
+// and ensures it ends with "/" for MySQL driver compatibility.
 func loadDSN() (string, error) {
-	rawDsn, err := testutil.MustGetEnv("TEST_MYSQL_DSN")
+	rawDsn, err := testutil.GetEnv(envMysqlDSN)
 	if err != nil {
-		return "", fmt.Errorf("please configure MySQL DSN, e.g.: export TEST_MYSQL_DSN='root:pass@tcp(host:port)': %w", err)
+		return "", fmt.Errorf("mysql: %w", err)
 	}
 
 	// Ensure rawDsn ends with "/" for MySQL driver compatibility.

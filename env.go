@@ -48,6 +48,12 @@ func LoadEnv() error {
 	return LoadEnvFromFile(envFile)
 }
 
+// LoadEnvFromFile loads environment variables from the file at the given path,
+// interpreted as relative to the project root. It is the underlying
+// implementation of LoadEnv. It is a no-op if the file does not exist;
+// externally set environment variables still apply (CI-friendly). It returns
+// an error only when the file exists but fails to parse, or when the project
+// root cannot be found.
 func LoadEnvFromFile(filePath string) error {
 	root := ProjectRoot()
 	if root == "" {
@@ -69,11 +75,24 @@ func LoadEnvFromFile(filePath string) error {
 	return nil
 }
 
-func MustGetEnv(key string) (string, error) {
+// GetEnv returns the value of the environment variable named by the key.
+// It returns an error if the variable is not set or empty.
+func GetEnv(key string) (string, error) {
 	v := os.Getenv(key)
 	if v == "" {
-		return "", fmt.Errorf("env var %s not set", key)
+		return "", fmt.Errorf("testutil: env var %s not set", key)
 	}
 
 	return v, nil
+}
+
+// MustGetEnv is like GetEnv but panics if the variable is not set or empty.
+// This is convenient for package-level or TestMain setup where the env var
+// is guaranteed to exist and a missing value indicates a configuration bug.
+func MustGetEnv(key string) string {
+	v, err := GetEnv(key)
+	if err != nil {
+		panic(err)
+	}
+	return v
 }
