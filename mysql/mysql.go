@@ -12,7 +12,14 @@ const envMysqlDSN = "TEST_MYSQL_DSN"
 
 // LoadDSN builds a MySQL DSN for the given database name by parsing the raw
 // DSN from the TEST_MYSQL_DSN environment variable and replacing the DBName
-// field. It ensures the raw DSN ends with "/" for MySQL driver compatibility.
+// field. It ensures the raw DSN has "/" after the address part for MySQL
+// driver compatibility.
+//
+// The following DSN formats are all supported:
+//   root:pass@tcp(host:port)/db?charset=utf8mb4&parseTime=True&loc=Local
+//   root:pass@tcp(host:port)/?charset=utf8mb4&parseTime=True&loc=Local
+//   root:pass@tcp(host:port)/db
+//   root:pass@tcp(host:port)
 //
 // Example environment variable (typically set via testutil.LoadEnv from .env.test):
 //   TEST_MYSQL_DSN=root:pass@tcp(localhost:3306)/

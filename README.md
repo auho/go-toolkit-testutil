@@ -41,9 +41,14 @@ TEST_ES_PASSWORD=secret
 TEST_MYSQL_DSN=root:pass@tcp(localhost:3306)/
 ```
 
-The DSN may omit the trailing `/`; `LoadDSN` appends it for MySQL driver
-compatibility and replaces the DBName with the value passed to `LoadDSN` /
-`GenGorm`.
+The DSN may omit the trailing `/`; `LoadDSN` inserts it after the address
+part for MySQL driver compatibility and replaces the DBName with the value
+passed to `LoadDSN` / `GenGorm`. The following formats are all supported:
+
+    root:pass@tcp(host:port)/db?charset=utf8mb4&parseTime=True&loc=Local
+    root:pass@tcp(host:port)/?charset=utf8mb4&parseTime=True&loc=Local
+    root:pass@tcp(host:port)/db
+    root:pass@tcp(host:port)
 
 ### Redis
 
