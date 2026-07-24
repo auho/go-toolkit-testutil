@@ -15,9 +15,10 @@ const (
 // Config holds kafka connection configuration for tests.
 //
 // Environment variables (typically set via testutil.LoadEnv from .env.test):
-//   TEST_KAFKA_BROKERS=localhost:9092,localhost:9093
-//   TEST_KAFKA_USERNAME=elastic
-//   TEST_KAFKA_PASSWORD=secret
+//
+//	TEST_KAFKA_BROKERS=localhost:9092,localhost:9093
+//	TEST_KAFKA_USERNAME=kafka
+//	TEST_KAFKA_PASSWORD=secret
 type Config struct {
 	Brokers  []string
 	Username string

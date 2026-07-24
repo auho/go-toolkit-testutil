@@ -5,7 +5,7 @@ import "testing"
 func TestLoadConfig(t *testing.T) {
 	t.Run("all env vars set", func(t *testing.T) {
 		t.Setenv(envKafkaBrokers, "localhost:9092,localhost:9093")
-		t.Setenv(envKafkaUsername, "elastic")
+		t.Setenv(envKafkaUsername, "kafka")
 		t.Setenv(envKafkaPassword, "secret")
 
 		cfg, err := LoadConfig()
@@ -21,8 +21,8 @@ func TestLoadConfig(t *testing.T) {
 		if cfg.Brokers[1] != "localhost:9093" {
 			t.Errorf("Brokers[1] = %q, want %q", cfg.Brokers[1], "localhost:9093")
 		}
-		if cfg.Username != "elastic" {
-			t.Errorf("Username = %q, want %q", cfg.Username, "elastic")
+		if cfg.Username != "kafka" {
+			t.Errorf("Username = %q, want %q", cfg.Username, "kafka")
 		}
 		if cfg.Password != "secret" {
 			t.Errorf("Password = %q, want %q", cfg.Password, "secret")
