@@ -14,7 +14,7 @@ DB/ES/Redis/Kafka/RabbitMQ connection configs for integration tests.
 - **Redis config**: read `TEST_REDIS_*` env vars into a `redis.Config`.
 - **Kafka config**: read `TEST_KAFKA_*` env vars into a `kafka.Config` (brokers
   list + optional SASL).
-- **RabbitMQ config**: read `TEST_RABBITMQ_URL` env var into a `rabbitmq.Config`.
+- **RabbitMQ config**: read `TEST_RABBITMQ_*` env vars into a `rabbitmq.Config`.
 
 ## Installation
 
@@ -73,8 +73,17 @@ authentication.
 ### RabbitMQ
 
 ```
-TEST_RABBITMQ_URL=amqp://user:pass@localhost:5672/vhost
+TEST_RABBITMQ_ADDR=localhost:5672
+TEST_RABBITMQ_USERNAME=user
+TEST_RABBITMQ_PASSWORD=secret
+TEST_RABBITMQ_VHOST=vhost
+TEST_RABBITMQ_TLS=false
 ```
+
+`TEST_RABBITMQ_ADDR` is required. `USERNAME`, `PASSWORD` and `VHOST` are
+optional. `TLS` defaults to false; set it to `true` to use `amqps://`. Use
+`cfg.URL()` to get a connection URL, or `cfg.URLWithVhost(name)` to specify
+a vhost at runtime.
 
 ## Usage
 
@@ -152,7 +161,8 @@ cfg, err := rabbitmq.LoadConfig()
 if err != nil {
     panic(err)
 }
-// use cfg.URL to dial an AMQP connection
+// use cfg.URL() to dial an AMQP connection, or cfg.URLWithVhost(name)
+// to connect to a specific vhost at runtime
 ```
 
 ## License

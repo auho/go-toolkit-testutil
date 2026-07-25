@@ -9,5 +9,6 @@ func ExampleLoadConfig() {
 		return
 	}
 	_ = cfg
-	// Use cfg.URL to dial an AMQP connection.
+	// Use cfg.URL() to dial an AMQP connection, or cfg.URLWithVhost(name)
+	// to connect to a specific vhost at runtime.
 }
